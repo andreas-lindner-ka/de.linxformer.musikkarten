@@ -15,7 +15,7 @@ jobs:
           server: hosting237916.ae876.netcup.net
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: /musikkarten.linxformer.de/httpdocs/
+          server-dir: /musikkarten.linxformer.de/
           protocol: ftps
           port: 21
           # config.php und data/ leben nur auf dem Server und dürfen nie

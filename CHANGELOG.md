@@ -22,7 +22,7 @@ Versionskennung. Lizenzen in `assets/vendor/LIZENZEN.txt`.
 
 **Deployment wie bei den anderen linxformer-Projekten.** Neu:
 `.github/workflows/main.yml` (FTP-Deploy über FTPS bei jedem Push auf
-`main`, Ziel `/musikkarten.linxformer.de/httpdocs/`), `.gitignore` und
+`main`, Ziel `/musikkarten.linxformer.de/`, Dokumentstamm laut Plesk, ohne `httpdocs`), `.gitignore` und
 `.gitattributes`. Ausgeschlossen vom Upload und vom Repo: `config.php`,
 `data/cache/`, `data/rl/`, `data/*.jsonl` und `cert/`.
 
