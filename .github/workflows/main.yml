@@ -1,0 +1,34 @@
+name: Deploy to netcup
+on:
+  push:
+    branches:
+      - main
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Deploy via FTP
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287
+        with:
+          state-name: .ftp-deploy-musikkarten.json
+          server: hosting237916.ae876.netcup.net
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /musikkarten.linxformer.de/httpdocs/
+          protocol: ftps
+          port: 21
+          # config.php und data/ leben nur auf dem Server und dürfen nie
+          # überschrieben werden; Doku und lokale Zertifikate gehören
+          # nicht ins Netz.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
+            config.php
+            data/cache/**
+            data/rl/**
+            data/*.jsonl
+            cert/**
+            README.md
+            UEBERGABE.md
