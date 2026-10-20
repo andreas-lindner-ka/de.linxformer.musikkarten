@@ -1,0 +1,408 @@
+:root {
+  --ink:#0E1016; --panel:#171A23; --rule:#262B38; --text:#DEE3EC; --dim:#7F8A9E;
+  --amber:#E8A33C; --ok:#4FB08C; --thin:#8D8AD6; --miss:#DD5C6B;
+  /* Farbe der ruhenden Platte - „Abspielen" und „Nochmal".
+     Bernstein bleibt dem Abspielen vorbehalten, damit die Farbe
+     allein schon sagt, ob gerade etwas laeuft. Zum Aendern reicht
+     diese eine Zeile; --ok ist gruen, --thin ein weiches Violett. */
+  --rest:#4FB08C;
+  --sans: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --cond: "Arial Narrow","Helvetica Neue",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+/* Muss vor allen display-Regeln stehen und sie schlagen: .stage und
+   .scanner setzen display:flex, und das wuerde das hidden-Attribut
+   aushebeln - die Overlays laegen dann dauerhaft ueber der App. */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--text);font:16px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--text);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+code{font-family:var(--mono);font-size:0.9em}
+
+/* Kopf */
+.top{max-width:60rem;margin:0 auto;padding:2.5rem 1.4rem 0;position:relative}
+.title-row{display:flex;align-items:center;gap:.5rem}
+.mark{color:var(--amber);font-size:clamp(2rem,7vw,3rem);line-height:1}
+.top h1{font-family:var(--cond);font-size:clamp(2rem,7vw,3rem);font-weight:700;
+  letter-spacing:-.015em;margin:.15rem 0 .3rem}
+.lede{margin:0 0 1.4rem;color:var(--dim);font-size:.92rem;max-width:42rem}
+
+.tabs{display:flex;gap:.3rem;border-bottom:1px solid var(--rule);overflow-x:auto}
+.tabs__b{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);
+  font:600 .88rem/1 var(--sans);padding:.85rem .9rem;cursor:pointer;white-space:nowrap}
+.tabs__b.is-active{color:var(--text);border-bottom-color:var(--amber)}
+
+.btn--tour{position:absolute;top:2.4rem;right:1.4rem;width:1.9rem;height:1.9rem;
+  padding:0;border-radius:50%;line-height:1.9rem;text-align:center;font-weight:700}
+
+/* Fusszeile mit Impressum/Datenschutz, auf jeder App-Seite gleich */
+.site-footer{max-width:60rem;margin:2rem auto 0;padding:1.2rem 1.4rem 2.5rem;
+  border-top:1px solid var(--rule)}
+.site-footer__nav{display:flex;gap:1.2rem;flex-wrap:wrap}
+.site-footer__nav a{color:var(--dim);font-size:.85rem;text-decoration:none}
+.site-footer__nav a:hover{color:var(--text)}
+
+/* Mini-Tour: einzelne Sprechblase, folgt dem Zielelement statt eines
+   Vollbild-Overlays - so bleibt der Rest der Seite bedienbar. */
+.tour-bubble{position:absolute;z-index:40;max-width:19rem;background:var(--panel);
+  border:1px solid var(--amber);border-radius:4px;padding:.8rem .9rem;
+  box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.tour-bubble p{margin:0 0 .7rem;font-size:.88rem;line-height:1.45}
+.tour-bubble__row{display:flex;justify-content:flex-end;gap:.5rem}
+
+.wrap{max-width:60rem;margin:0 auto;padding:1.4rem 1.4rem 5rem}
+.view{display:none}
+.view.is-active{display:block}
+
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:3px;
+  padding:1.4rem;margin-bottom:1.1rem}
+.panel--quiet{background:transparent}
+.intro-steps{margin:0 0 1.1rem;padding-left:1.2rem;line-height:1.6}
+.intro-steps li{margin-bottom:.5rem}
+.panel h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);
+  margin:0 0 .9rem;font-weight:600}
+.fineprint{color:var(--dim);font-size:.84rem}
+
+.msg{border-left:3px solid var(--rule);padding:.65rem .9rem;margin:.9rem 0 0;
+  background:var(--ink);font-size:.9rem}
+.msg--bad{border-left-color:var(--miss)}
+.msg--warn{border-left-color:var(--amber)}
+.msg--ok{border-left-color:var(--ok)}
+#demoWarn{margin:0 0 1.1rem}
+
+/* Formular */
+.field{display:block;margin-bottom:1.1rem}
+.field__label{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--dim);margin-bottom:.4rem}
+.field__hint{display:block;color:var(--dim);font-size:.82rem;margin-top:.4rem}
+textarea,input[type=text],input[type=number]{width:100%;background:var(--ink);
+  border:1px solid var(--rule);border-radius:2px;color:var(--text);
+  font:.9rem/1.5 var(--mono);padding:.65rem .75rem}
+textarea{resize:vertical}
+textarea::placeholder{color:#4A5265}
+.row{display:flex;gap:1.1rem;flex-wrap:wrap}
+.field--sm{flex:1 1 14rem}
+
+.btn{display:inline-block;background:var(--text);color:var(--ink);border:1px solid var(--text);
+  border-radius:2px;font:600 .9rem/1 var(--sans);padding:.75rem 1.25rem;cursor:pointer;
+  text-align:center;text-decoration:none}
+.btn:disabled{opacity:.45;cursor:default}
+.btn--big{display:block;width:100%;padding:1.15rem;font-size:1rem;margin-bottom:.65rem}
+.btn--ghost{background:transparent;color:var(--text);border-color:var(--rule)}
+.btn--warn{color:var(--miss);border-color:var(--rule)}
+.actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1rem}
+
+/* Fortschritt */
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.9rem}
+.head h2{margin:0}
+.count{font:.86rem/1 var(--mono);color:var(--dim)}
+.bar{height:3px;background:var(--rule);overflow:hidden}
+.bar__fill{height:100%;width:0;background:var(--ok);transition:width .3s ease}
+.legend{display:flex;gap:.45rem;flex-wrap:wrap;margin:.9rem 0}
+.tag{font:.72rem/1 var(--mono);padding:.33rem .45rem;border:1px solid var(--rule);
+  border-radius:2px;color:var(--dim);white-space:nowrap}
+.tag b{color:var(--text)}
+.tag--ok{border-color:rgba(79,176,140,.45);color:var(--ok)}
+.tag--conflict{border-color:rgba(232,163,60,.45);color:var(--amber)}
+.tag--thin{border-color:rgba(141,138,214,.45);color:var(--thin)}
+.tag--unconfirmed{border-color:rgba(232,163,60,.45);color:var(--amber)}
+.tag--missing{border-color:rgba(221,92,107,.45);color:var(--miss)}
+.tag--manual{border-color:var(--text);color:var(--text)}
+.ticker{list-style:none;margin:.9rem 0 0;padding:0;font:.8rem/1.7 var(--mono)}
+.ticker__i{color:var(--dim)}
+.ticker__i.st-ok{color:var(--ok)}
+.ticker__i.st-conflict{color:var(--amber)}
+.ticker__i.st-thin{color:var(--thin)}
+.ticker__i.st-unconfirmed{color:var(--amber)}
+.ticker__i.st-missing{color:var(--miss)}
+
+/* Jahrzehnte */
+.decades{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:1.1rem;
+  border-bottom:1px solid var(--rule);margin-bottom:2rem}
+.decades__c{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;
+  align-items:center;height:100%;min-width:0}
+.decades__n{font:.68rem/1 var(--mono);color:var(--dim);margin-bottom:.25rem}
+.decades__b{width:100%;height:var(--h);min-height:2px;
+  background:linear-gradient(to top,var(--rule),var(--thin))}
+.decades__l{font:.7rem/1 var(--mono);color:var(--dim);margin-top:.35rem;transform:translateY(1.3rem)}
+
+/* Tabelle */
+.filters{display:flex;gap:.6rem}
+.filters__i{background:none;border:0;border-bottom:1px solid transparent;color:var(--dim);
+  font:.8rem/1 var(--sans);padding:.2rem 0;cursor:pointer}
+.filters__i.is-active{color:var(--text);border-bottom-color:var(--amber)}
+.tracks{width:100%;border-collapse:collapse;font-size:.88rem}
+.tracks th{text-align:left;font:600 .68rem/1 var(--sans);text-transform:uppercase;
+  letter-spacing:.08em;color:var(--dim);padding:0 .5rem .5rem 0;border-bottom:1px solid var(--rule)}
+.tracks td{padding:.55rem .5rem .55rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.c-num{width:2.4rem;font-family:var(--mono);color:var(--dim);font-size:.78rem}
+.c-year{width:5.5rem}.c-src{width:11rem}.c-clip{width:5.5rem}
+.c-st{width:8.5rem}.c-inc{width:3.5rem;text-align:center}
+.tr-a{display:block;color:var(--dim);font-size:.8rem}
+.tr-t{display:block}
+.tr-alt{display:block;font-size:.76rem;color:var(--amber);margin-top:.15rem}
+.ybox{font-family:var(--mono);text-align:center;padding:.3rem}
+.ybox.is-manual{border-color:var(--text)}
+.src{display:inline-block;font:.74rem/1 var(--mono);padding:.28rem .32rem;margin:0 .18rem .18rem 0;
+  border-radius:2px;background:var(--ink);color:var(--dim);border-left:2px solid var(--rule)}
+.src--musicbrainz{border-left-color:var(--ok);color:var(--text)}
+/* Wie MusicBrainz hervorgehoben: beide kennen die Erstveröffentlichung
+   und entscheiden damit über 'ok' statt 'unbestätigt'. */
+.src--discogs{border-left-color:var(--ok);color:var(--text)}
+.src--itunes{border-left-color:var(--thin)}
+.spread{font:.74rem/1 var(--mono);color:var(--amber)}
+
+/* Laenge der Spotify-Vorschau. Der Strich heisst "noch nie gehoert" -
+   die Zahl meldet nur der Player, sie laesst sich nicht abfragen. */
+.clip{font:.78rem/1 var(--mono);color:var(--dim)}
+.clip--offen{color:var(--rule)}
+.clip--kurz{color:var(--amber);font-weight:600}
+tr.st-conflict .c-num{color:var(--amber)}
+tr.st-unconfirmed .c-num{color:var(--amber)}
+tr.st-missing .c-num{color:var(--miss)}
+
+/* Notbehelf-Schalter ueber dem Abgleichknopf. Bewusst mit ausfuehrlicher
+   Erklaerung: wer ihn anlaesst, druckt irgendwann unbestaetigte Jahre. */
+.skip{display:flex;gap:.55rem;align-items:flex-start;margin:.9rem 0 1rem;
+  font-size:.82rem;line-height:1.45;color:var(--dim);cursor:pointer}
+.skip input{margin-top:.2rem;flex:none}
+.skip b{color:var(--text);font-weight:600}
+
+/* Optionen */
+.opts{margin-bottom:1.3rem}
+.opt{display:flex;gap:.8rem;align-items:flex-start;padding:.75rem 0;
+  border-bottom:1px solid var(--rule);font-size:.9rem;cursor:pointer}
+.opt:last-of-type{border-bottom:0}
+.opt input{margin-top:.25rem;accent-color:var(--amber);width:1.05rem;height:1.05rem}
+.opt span{color:var(--dim)}
+.opt b{color:var(--text);font-weight:600}
+
+/* Scanner */
+.scanner{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;z-index:50}
+.scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanner__frame{position:relative;width:min(68vw,20rem);aspect-ratio:1;
+  border:2px solid rgba(255,255,255,.85);border-radius:6px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+.scanner__msg{position:relative;margin-top:1.4rem;font-size:.88rem;color:#fff;
+  text-align:center;padding:0 1.5rem;text-shadow:0 1px 4px #000}
+.scanner__close{position:absolute;bottom:2.5rem;color:#fff;padding:.75rem 2rem}
+
+/* Abspielen */
+.stage{position:fixed;inset:0;background:var(--ink);z-index:60;display:flex;
+  flex-direction:column;align-items:center;text-align:center;
+  padding:max(1.2rem,env(safe-area-inset-top)) 1.4rem 2rem}
+/* relative statt static: die Buehne bleibt im Textfluss, gibt dem
+   absolut gesetzten Zahnrad aber einen Bezugsrahmen. Bei static
+   haengte es am Viewport und wanderte beim Scrollen weg. */
+body.solo .stage{position:relative;min-height:100%}
+.stage__code{font:.76rem/1 var(--mono);letter-spacing:.16em;color:var(--dim);
+  margin:0 0 auto;padding-top:1rem}
+.stage__mid{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1}
+
+/* Der Embed trägt Titel und Interpret im Klartext und darf nie sichtbar
+   werden. Nicht display:none — dann spielt er in manchen Browsern nicht. */
+/* Der Spotify-Rahmen braucht echte Masse, sonst legt sein Player sich
+   nicht ordentlich an und manche Browser behandeln ihn wie versteckt.
+   Unsichtbar wird er ueber die Deckkraft, nicht ueber die Groesse. */
+.vault{position:fixed;width:300px;height:80px;bottom:0;left:0;overflow:hidden;
+  opacity:.001;pointer-events:none;z-index:-1}
+.vault iframe{border:0}
+
+/* Schallplatte. Die Rillen sind ein wiederholter Radialverlauf, das
+   Label in der Mitte traegt einen dunkleren Keil - ohne den saehe eine
+   rotierende Kreisflaeche vollkommen still aus. 1,8 s je Umdrehung sind
+   die echten 33 1/3 U/min. */
+.disc{width:min(56vw,14rem);aspect-ratio:1;border-radius:50%;
+  border:1px solid var(--rest);cursor:pointer;position:relative;padding:0;
+  transition:border-color .25s ease;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    repeating-radial-gradient(circle at 50% 50%,
+      #171B25 0 1px, #0C0E14 1px 4px),
+    radial-gradient(circle at 50% 50%, #1C2029 0 100%);
+  box-shadow:inset 0 0 2.5rem rgba(0,0,0,.55)}
+
+/* Label und Spindelloch gehoeren zur laufenden Platte und sind sonst
+   unsichtbar. Im Ruhezustand - „Abspielen" und „Nochmal" - ist das
+   Ding schlicht ein runder Knopf mit Beschriftung; ein Label unter
+   einem Wort, das zum Druecken auffordert, sah nach Fehlfunktion aus.
+   Ueber die Deckkraft ausgeblendet, nicht ueber display: so laesst es
+   sich weich einblenden, und die Groesse steht schon fest, wenn die
+   Drehung einsetzt. */
+.disc::before{content:"";position:absolute;inset:30%;border-radius:50%;
+  background:conic-gradient(from -10deg,
+    var(--amber) 0 85%, #B87826 85% 100%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.5);
+  opacity:0;transition:opacity .25s ease}
+.disc.is-spinning::before{opacity:1}
+
+/* Spindelloch - erscheint mit dem Label, sonst saesse ein Loch mitten
+   in der Beschriftung. */
+.disc::after{content:"";position:absolute;inset:48.5%;border-radius:50%;
+  background:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.6);
+  opacity:0;transition:opacity .25s ease}
+.disc.is-spinning::after{opacity:1}
+
+.disc.is-spinning{animation:spin 1.8s linear infinite;border-color:var(--amber)}
+
+/* Beschriftung sitzt mittig, weil im Ruhezustand kein Spindelloch im
+   Weg ist, und verschwindet, sobald die Platte laeuft - ein
+   mitdrehender Schriftzug war der eigentliche Stoerenfried. */
+.disc__label{position:relative;z-index:1;color:var(--rest);
+  font:600 .95rem/1 var(--sans);letter-spacing:.01em;
+  transition:opacity .2s ease}
+.disc.is-spinning .disc__label{opacity:0}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Zahnrad und Einstellungsablage. Beide werden von Stage.init() in die
+   Buehne eingehaengt, damit index.php und p.php dieselbe Bedienung
+   haben, ohne dass die Auszeichnung doppelt gepflegt werden muss. */
+.gear{position:absolute;top:max(.9rem,env(safe-area-inset-top));right:1rem;
+  background:none;border:0;color:var(--dim);cursor:pointer;
+  padding:.6rem;line-height:0;border-radius:50%;z-index:3}
+.gear:hover{color:var(--text)}
+.gear svg{width:1.35rem;height:1.35rem;display:block}
+
+/* Muss ueber .stage (60) und .scanner (50) liegen. Bei z-index:40 lag
+   die Ablage hinter der Buehne - sie oeffnete sich, war aber von einer
+   deckenden Flaeche verdeckt, und das Zahnrad wirkte kaputt. */
+.settings{position:fixed;inset:0;background:rgba(8,10,15,.72);z-index:70;
+  display:flex;align-items:flex-end;justify-content:center}
+.settings__box{background:var(--panel);border:1px solid var(--rule);
+  border-radius:3px 3px 0 0;padding:1.4rem;width:100%;max-width:26rem;
+  padding-bottom:max(1.4rem,env(safe-area-inset-bottom));text-align:left}
+.settings__box h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--dim);margin:0 0 .6rem}
+@media (min-width:34rem){
+  .settings{align-items:center}
+  .settings__box{border-radius:3px}
+}
+.stage__hint{color:var(--dim);font-size:.84rem;margin:1.2rem 0 0;min-height:2.6em;max-width:22rem}
+.clock{width:min(56vw,14rem);height:3px;background:var(--rule);margin-top:.4rem}
+.clock span{display:block;height:100%;width:0;background:var(--ok)}
+.stage__foot{width:100%;max-width:24rem;padding-top:1.5rem}
+.stage__foot .btn{display:block;width:100%;margin-bottom:.55rem}
+
+#sheets{display:none}
+
+/* Testen: Bogen-Karten einzeln am Bildschirm scannen, ohne zu drucken.
+   .qr/.card aus print.css gelten nur @media print - hier eine eigene,
+   groessere Fassung fuer den Bildschirm. */
+.testCard{display:flex;flex-direction:column;align-items:center;gap:1rem;
+  padding:1.4rem 0 .4rem}
+.testCard__qr{background:#fff;padding:.9rem;border-radius:4px;line-height:0}
+.testCard__meta{text-align:center;font-size:.95rem;margin:0}
+.testCard__meta b{font-family:var(--mono);color:var(--amber);font-weight:700}
+
+.testChips{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-top:1.1rem}
+.testChips__label{font-size:.78rem;color:var(--dim);margin-right:.2rem}
+.chip{font:600 .78rem/1 var(--sans);padding:.5rem .7rem;border:1px solid var(--rule);
+  border-radius:2px;background:transparent;color:var(--text);cursor:pointer}
+.chip:hover{border-color:var(--amber)}
+.chip--warn{color:var(--amber);border-color:rgba(232,163,60,.45)}
+
+@media (max-width:40rem){
+  .c-src,.c-st,.c-clip{display:none}
+  .wrap{padding-left:1rem;padding-right:1rem}
+  .top{padding-left:1rem;padding-right:1rem}
+}
+
+/* Schmale Ansicht: nur spielen. Aufbauen, Pruefen und Drucken brauchen
+   Tastatur, Tabelle und Drucker - auf dem Telefon sind sie Ballast.
+   Gesetzt wird die Klasse in deck.js, nicht per Media Query, damit die
+   Entscheidung an einer Stelle steht und dort auch begruendet ist. */
+body.is-narrow .tabs{display:none}
+body.is-narrow .top{padding-top:1.6rem}
+body.is-narrow .lede{display:none}
+/* Ohne Tabs fuehrt „Zurueck" auf eine Seite, die nur noch den
+   Scan-Knopf enthaelt - und die Startart sitzt jetzt im Zahnrad.
+   Auf dem Telefon ist die Buehne die App, also weg damit.
+   Auf dem Desktop bleibt der Knopf: dort fuehrt er zurueck zu
+   Aufbauen, Pruefen und Drucken. */
+body.is-narrow #closeStage{display:none}
+@media (prefers-reduced-motion:reduce){
+  /* Ohne Drehung braucht es ein anderes Zeichen dafuer, dass etwas
+     laeuft - sonst sieht ein spielender Titel aus wie ein stehender. */
+  .disc.is-spinning{animation:none;border-color:var(--amber);
+    box-shadow:inset 0 0 2.5rem rgba(0,0,0,.55), 0 0 0 3px rgba(232,163,60,.25)}
+  /* Ohne Drehung braucht das Label niemand - es soll ja gerade die
+     Drehung zeigen. Stattdessen bleibt der Schriftzug stehen. */
+  .disc.is-spinning::before,.disc.is-spinning::after{opacity:0}
+  .disc.is-spinning .disc__label{opacity:1}
+  *{transition:none!important}
+}
+
+/* Quelle nicht erreichbar — bewusst anders als „kein Jahr":
+   der Titel ist nicht geklärt, sondern noch offen. */
+.tag--error{border-color:rgba(232,163,60,.45);color:var(--amber)}
+.ticker__i.st-error{color:var(--amber)}
+tr.st-error .c-num{color:var(--amber)}
+#srcMsg{margin:.9rem 0}
+
+/* Aufgeklappte Zeile: Jahr von Hand
+   ------------------------------------------------------------------
+   Die Prüfliste sagt, DASS eine Karte auffällt. Warum, und was man
+   dagegen tun kann, steht hier. */
+.btn--s{padding:.4rem .7rem;font-size:.8rem}
+.c-t{cursor:pointer;position:relative;padding-right:1.1rem!important}
+.tr-x{position:absolute;right:.35rem;top:.6rem;width:0;height:0;
+  border-left:4px solid transparent;border-right:4px solid transparent;
+  border-top:5px solid var(--rule)}
+.c-t:hover .tr-x{border-top-color:var(--dim)}
+tr.is-offen .tr-x{transform:rotate(180deg)}
+tr.is-offen>td{border-bottom-color:transparent}
+
+tr.det>td{padding:0 0 .9rem 0;border-bottom:1px solid var(--rule)}
+.det__b{background:var(--panel);border-left:2px solid var(--amber);padding:1rem 1.1rem}
+.det__h{margin-bottom:.9rem}
+.det__t{font-size:1.02rem}
+.det__a{font-size:.82rem;color:var(--dim)}
+.det__l{font:600 .68rem/1 var(--sans);text-transform:uppercase;letter-spacing:.08em;
+  color:var(--dim);margin-bottom:.45rem}
+.det__q{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:1rem}
+.qc{font:.76rem/1 var(--mono);padding:.35rem .5rem;border:1px solid var(--rule);
+  border-radius:2px;color:var(--text)}
+.qc--leer{color:var(--dim)}
+.qc--warn{border-color:rgba(232,163,60,.45);color:var(--amber)}
+.qc--hand{border-color:var(--text)}
+/* Quellenangabe als Knopf: anklicken übernimmt das Jahr. Der Rahmen
+   zeigt, welche Quellen das aktuell eingetragene Jahr stützen. */
+button.qc{background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
+.qc--klick:hover,.qc--klick:focus-visible{border-color:var(--amber);outline:none}
+.qc--aktiv{border-color:var(--amber);color:var(--amber)}
+
+.det__w{border-top:1px solid var(--rule);padding-top:.9rem;margin-bottom:1rem}
+.det__btnrow{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}
+.det__n{font-size:.84rem;color:var(--dim)}
+.det__n--bad{color:var(--amber)}
+.det__wi{margin-bottom:.9rem}
+.det__wt{font-size:.86rem;margin-bottom:.25rem}
+.det__wt a{color:var(--thin)}
+/* Der Ausschnitt steht ÜBER den Jahresknöpfen, nicht darunter: erst
+   liest man „1994 gecovert von Wet Wet Wet“, dann klickt man. */
+.det__wx{font-size:.84rem;line-height:1.6;color:var(--dim);margin-bottom:.45rem}
+/* Die Einleitung ist mehrere Sätze lang — die Jahreszahlen darin sind
+   das, wonach man sucht. Hervorhebung ohne Balken: der Text soll
+   lesbar bleiben, nicht wie ein Textmarker aussehen. */
+.det__wx mark{background:none;color:var(--amber);font-weight:600;font-family:var(--mono)}
+.det__wj{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.det__wl{font:.72rem/1 var(--mono);color:var(--dim)}
+.jahr{font-family:var(--mono)}
+.det__cc{font-size:.72rem;color:var(--rule);margin-top:.6rem}
+
+.det__f{border-top:1px solid var(--rule);padding-top:.9rem;
+  display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.det__y{width:6rem;font-family:var(--mono);text-align:center;padding:.4rem;
+  background:var(--ink);color:var(--text);border:1px solid var(--rule);border-radius:2px}
+.det__err{font-size:.78rem;color:var(--miss)}
+
+/* v0.6.29: Anbieterangaben als Bild (Impressum, Datenschutz). Das Bild
+   bringt seinen eigenen hellen Grund mit, deshalb kein Rahmen hier. */
+.panel img.anb{display:block;width:100%;max-width:460px;height:auto;margin:6px 0 10px}
+.panel ul.fineprint{padding-left:1.2em}
+.panel ul.fineprint li{margin:.25em 0}

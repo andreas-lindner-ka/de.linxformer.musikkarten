@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tonprobe</title>
+<style>
+  body{margin:0;padding:1.2rem;background:#0E1016;color:#E7E9EE;
+       font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  h1{font-size:1.1rem;margin:0 0 .8rem}
+  input,button{font:inherit;width:100%;box-sizing:border-box;margin:.35rem 0;
+       padding:.7rem;border-radius:8px;border:1px solid #2A2F3D}
+  input{background:#151824;color:#E7E9EE}
+  button{background:#2A3142;color:#fff;border-color:#3A4256}
+  #log{margin-top:1rem;font:12px/1.5 ui-monospace,Menlo,monospace;
+       white-space:pre-wrap;background:#0A0C12;border:1px solid #2A2F3D;
+       border-radius:8px;padding:.7rem;min-height:12rem}
+  .vault{position:fixed;width:300px;height:80px;bottom:0;left:0;
+       overflow:hidden;opacity:.001;pointer-events:none;z-index:-1}
+  .hint{color:#8A90A0;font-size:.8rem}
+</style>
+</head>
+<body>
+
+<h1>Tonprobe</h1>
+<p class="hint">Spotify-Track-ID oder Track-Link einsetzen, dann tippen.
+   Die ID steht in jedem Karten-QR hinter dem Doppelkreuz.</p>
+
+<input id="sid" placeholder="z. B. https://open.spotify.com/track/…">
+<button id="go" type="button">Abspielen</button>
+<button id="show" type="button">Player sichtbar machen (Notfall)</button>
+
+<div class="vault" id="vault" aria-hidden="true"><div id="embed"></div></div>
+
+<div id="log">bereit</div>
+
+<script>
+(function () {
+  'use strict';
+  var out = document.getElementById('log');
+  var t0 = Date.now();
+  function log(m) {
+    out.textContent += '\n[' + String((Date.now() - t0) / 1000).slice(0, 4) + 's] ' + m;
+  }
+
+  window.__api = null;
+  window.__ctrl = null;
+
+  window.onSpotifyIframeApiReady = function (IFrameAPI) {
+    window.__api = IFrameAPI;
+    log('OK: Spotify-iFrame-API geladen');
+  };
+
+  log('Seite geladen. Warte auf Spotify-API …');
+  setTimeout(function () {
+    if (!window.__api) {
+      log('FEHLER: Spotify-API kam nicht an. Blockiert etwas open.spotify.com?');
+    }
+  }, 5000);
+
+  function idOf(v) {
+    v = (v || '').trim();
+    var m = v.match(/track[/:]([A-Za-z0-9]{16,})/) || v.match(/#([A-Za-z0-9]{16,})/);
+    if (m) { return m[1]; }
+    return /^[A-Za-z0-9]{16,}$/.test(v) ? v : null;
+  }
+
+  document.getElementById('go').addEventListener('click', function () {
+    var id = idOf(document.getElementById('sid').value);
+    if (!id) { log('FEHLER: keine gültige Track-ID erkannt'); return; }
+    if (!window.__api) { log('FEHLER: API noch nicht da — nochmal tippen'); return; }
+
+    var uri = 'spotify:track:' + id;
+
+    if (window.__ctrl) {
+      log('Rahmen vorhanden → play()');
+      window.__ctrl.play();
+      return;
+    }
+
+    log('Baue Rahmen für ' + uri + ' …');
+    window.__api.createController(
+      document.getElementById('embed'),
+      { uri: uri, width: 300, height: 80 },
+      function (c) {
+        window.__ctrl = c;
+        log('OK: Rahmen erzeugt');
+
+        c.addListener('ready', function () { log('OK: Player meldet ready'); });
+
+        c.addListener('playback_update', function (e) {
+          if (!e || !e.data) { return; }
+          log('update: pos=' + e.data.position + ' pause=' + e.data.isPaused
+              + ' dauer=' + e.data.duration);
+        });
+
+        log('rufe play() auf …');
+        c.play();
+
+        setTimeout(function () {
+          log('--- Wenn bis hier kein "update" mit pos>0 kam: iOS hat den '
+            + 'Ton blockiert. Dann Knopf ein zweites Mal tippen.');
+        }, 3000);
+      }
+    );
+  });
+
+  document.getElementById('show').addEventListener('click', function () {
+    var v = document.getElementById('vault');
+    v.style.opacity = '1';
+    v.style.position = 'static';
+    v.style.width = '100%';
+    v.style.pointerEvents = 'auto';
+    v.style.zIndex = '1';
+    log('Player sichtbar. Läuft er nach einem Tipp DARIN, ist es die '
+      + 'iOS-Autoplay-Sperre und nicht der Code.');
+  });
+}());
+</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+</body>
+</html>

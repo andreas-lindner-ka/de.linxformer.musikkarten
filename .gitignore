@@ -1,0 +1,9 @@
+# Enthält BASE_URL, User-Agent und Drosselwerte – bleibt nur auf dem Server
+config.php
+# Laufzeitdaten des Servers (Jahres-Cache, Bremse, Quellenstatistik)
+data/cache/
+data/rl/
+data/*.jsonl
+# Lokale mkcert-Zertifikate für https://musikkarten.local
+cert/
+.DS_Store

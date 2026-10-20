@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dürfen die Quellen direkt abgefragt werden?</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#0E1016; color:#DEE3EC; font:16px/1.6 system-ui,sans-serif; }
+  main { max-width:44rem; margin:0 auto; padding:2.5rem 1.4rem 5rem; }
+  h1 { font:700 1.9rem/1.2 "Arial Narrow","Helvetica Neue",system-ui; margin:0 0 .4rem; letter-spacing:-.01em; }
+  p.lede { color:#7F8A9E; margin:0 0 2rem; }
+  .t { border:1px solid #262B38; border-radius:3px; padding:1.2rem; margin-bottom:1rem; background:#171A23; }
+  .t h2 { font:600 .75rem/1 system-ui; text-transform:uppercase; letter-spacing:.09em; color:#7F8A9E; margin:0 0 .7rem; }
+  .verdict { font-weight:600; margin:0 0 .4rem; }
+  .ok   { color:#4FB08C; }
+  .bad  { color:#E8A33C; }
+  .wait { color:#7F8A9E; }
+  .why  { color:#7F8A9E; font-size:.88rem; margin:0; }
+  pre { background:#0E1016; border:1px solid #262B38; padding:.7rem; overflow:auto;
+        font:.8rem/1.5 ui-monospace,Menlo,monospace; color:#7F8A9E; margin:.7rem 0 0; }
+  .sum { border-left:3px solid #262B38; padding:.9rem 1.1rem; background:#171A23; margin-top:1.5rem; }
+  button { background:#DEE3EC; color:#0E1016; border:0; border-radius:2px;
+           font:600 .9rem/1 system-ui; padding:.75rem 1.3rem; cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dürfen die Quellen direkt abgefragt werden?</h1>
+  <p class="lede">Läuft der Jahresabgleich im Browser des Nutzers, verbraucht jeder sein
+     eigenes Kontingent. Geht das nicht, muss der Server für alle fragen — dann teilen sich
+     alle Besucher ein Limit. Dieser Test klärt es verbindlich, weil er echte
+     Browser-Anfragen mit <code>Origin</code> schickt.</p>
+
+  <div class="t">
+    <h2>MusicBrainz — benötigt CORS-Freigabe</h2>
+    <p class="verdict wait" id="mbV">läuft …</p>
+    <p class="why" id="mbW"></p>
+    <pre id="mbD" hidden></pre>
+  </div>
+
+  <div class="t">
+    <h2>iTunes — benötigt JSONP</h2>
+    <p class="verdict wait" id="itV">läuft …</p>
+    <p class="why" id="itW"></p>
+    <pre id="itD" hidden></pre>
+  </div>
+
+  <div class="sum" id="sum">Warte auf beide Ergebnisse …</div>
+  <p style="margin-top:1.5rem"><button onclick="location.reload()">Nochmal</button></p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var res = { mb: null, it: null };
+
+  function say(id, cls, verdict, why, detail) {
+    var v = document.getElementById(id + 'V');
+    v.className = 'verdict ' + cls;
+    v.textContent = verdict;
+    document.getElementById(id + 'W').textContent = why;
+    if (detail) {
+      var d = document.getElementById(id + 'D');
+      d.textContent = detail;
+      d.hidden = false;
+    }
+    summarize();
+  }
+
+  function summarize() {
+    if (res.mb === null || res.it === null) { return; }
+    var s = document.getElementById('sum');
+    if (res.mb && res.it) {
+      s.innerHTML = '<b style="color:#4FB08C">Beide Wege offen.</b> Der Abgleich läuft im '
+        + 'Browser jedes Nutzers. Der Server wird nur noch für die gemeinsame Jahrestabelle '
+        + 'gebraucht und kann selbst ruhig ohne Internetzugang sein.';
+    } else if (!res.mb && !res.it) {
+      s.innerHTML = '<b style="color:#E8A33C">Beide Wege zu.</b> Der Abgleich muss über den '
+        + 'Server laufen — und der kommt laut Diagnose gerade nicht ins Netz. Dann ist das '
+        + 'die Stelle, die zuerst geklärt werden muss.';
+    } else {
+      s.innerHTML = '<b style="color:#E8A33C">Nur ein Weg offen.</b> '
+        + (res.mb ? 'MusicBrainz geht direkt, iTunes nicht.' : 'iTunes geht direkt, MusicBrainz nicht.')
+        + ' Die App fällt für die andere Quelle auf den Server zurück und meldet das.';
+    }
+  }
+
+  /* ---- MusicBrainz: normaler fetch, scheitert an fehlendem CORS ---- */
+
+  fetch('https://musicbrainz.org/ws/2/recording?query=recording:%22Africa%22%20AND%20artist:%22Toto%22&fmt=json&limit=1',
+        { headers: { Accept: 'application/json' } })
+    .then(function (r) {
+      if (!r.ok) { throw new Error('HTTP ' + r.status); }
+      return r.json();
+    })
+    .then(function (d) {
+      res.mb = true;
+      var n = (d.recordings || []).length;
+      say('mb', 'ok', 'Ja — direkte Abfrage möglich',
+        'Die Antwort kam durch, CORS ist freigegeben. Jeder Nutzer fragt mit seiner eigenen '
+        + 'IP und seinem eigenen Limit von einer Anfrage pro Sekunde.',
+        n ? 'Treffer: ' + (d.recordings[0].title || '?') + '  ·  '
+          + (d.recordings[0]['first-release-date'] || 'ohne Datum') : 'keine Treffer');
+    })
+    .catch(function (e) {
+      res.mb = false;
+      say('mb', 'bad', 'Nein — der Browser darf nicht direkt',
+        'Meist fehlender CORS-Header, seltener eine Netzsperre. Die App merkt das beim '
+        + 'ersten Titel selbst und schaltet auf den Server um.',
+        String(e));
+    });
+
+  /* ---- iTunes: JSONP, braucht kein CORS ---- */
+
+  (function () {
+    var cb = '__corsprobe_' + Date.now();
+    var s = document.createElement('script');
+    var done = false;
+
+    var t = setTimeout(function () {
+      if (done) { return; }
+      finish(false, 'Zeitüberschreitung nach 12 Sekunden.');
+    }, 12000);
+
+    function finish(ok, detail, data) {
+      done = true;
+      clearTimeout(t);
+      try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+      if (s.parentNode) { s.parentNode.removeChild(s); }
+      res.it = ok;
+      if (ok) {
+        say('it', 'ok', 'Ja — direkte Abfrage möglich',
+          'JSONP funktioniert, ein CORS-Header wird dafür nicht gebraucht. Apple erlaubt '
+          + 'rund zwanzig Abfragen pro Minute und IP.', detail);
+      } else {
+        say('it', 'bad', 'Nein — JSONP nicht möglich',
+          'Entweder wurde der callback-Parameter abgeschafft, oder Apple weist ab. Die App '
+          + 'fällt für iTunes auf den Server zurück.', detail);
+      }
+    }
+
+    window[cb] = function (d) {
+      var r = (d && d.results && d.results[0]) || null;
+      finish(true, r ? ('Treffer: ' + r.trackName + '  ·  ' + r.releaseDate) : 'keine Treffer');
+    };
+
+    s.onerror = function () { if (!done) { finish(false, 'Das Skript ließ sich nicht laden.'); } };
+    s.src = 'https://itunes.apple.com/search?term=' + encodeURIComponent('Toto Africa')
+          + '&entity=song&limit=1&country=DE&callback=' + cb;
+    document.head.appendChild(s);
+  }());
+}());
+</script>
+</body>
+</html>
