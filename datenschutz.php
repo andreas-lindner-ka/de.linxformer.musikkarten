@@ -44,9 +44,11 @@ header('Cache-Control: no-cache, must-revalidate');
     </ul>
 
     <h2>Verantwortlich</h2>
-    <img class="anb" src="<?= asset('assets/anbieter.png') ?>" width="460" height="185"
-         alt="Grundstücksgemeinschaft Lindner, vertreten durch Andreas Lindner, Morgenstraße 2, 76137 Karlsruhe, Telefon (als Bild)">
-    <p class="fineprint">E-Mail: <a href="mailto:info@lindner.re">info@lindner.re</a></p>
+    <p class="fineprint">Andreas Lindner<br>
+      Morgenstraße 2<br>
+      76137 Karlsruhe</p>
+    <p class="fineprint">Telefon: 0721 95796439<br>
+      E-Mail: <a href="mailto:mail@andreas-lindner.net">mail@andreas-lindner.net</a></p>
 
     <h2>Speicherung in deinem Browser</h2>
     <p class="fineprint">Das Deck speichert die App im lokalen Speicher
@@ -162,7 +164,7 @@ header('Cache-Control: no-cache, must-revalidate');
 <footer class="site-footer no-print">
   <nav class="site-footer__nav">
     <a href="index.php">Musikkarten</a>
-    <a href="impressum.php">Impressum</a>
+    <a href="https://andreas-lindner.net/impressum.html" rel="noopener">Impressum</a>
   </nav>
 </footer>
 

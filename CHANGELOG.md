@@ -1,15 +1,17 @@
 ## v0.6.29 — Impressum und Datenschutz final, Bibliotheken selbst gehostet, Deployment über GitHub
 
-**Impressum und Datenschutz ohne Platzhalter.** Beide Seiten tragen jetzt
-die echten Anbieterangaben: Grundstücksgemeinschaft Lindner, vertreten durch
-Andreas Lindner, Kontakt `info@lindner.re` — dieselbe Lösung wie beim
-Solarrechner, Anschrift und Telefon als Bild (`assets/anbieter.png`) mit
-beschreibendem Alt-Text. Der Datenschutz beschreibt jetzt vollständig, was
-tatsächlich passiert: Speicherschlüssel im Browser, Hosting bei netcup,
-Jahres-Tabelle mit ihren Laufzeiten, Quellen-Statistik (ohne IP), Bremse mit
-gesalzenem IP-Hash, welche Quellen über den Server und welche direkt aus dem
-Browser gefragt werden (MusicBrainz, iTunes), Spotify-Player, Kamera (nur
-lokal), „Google KI fragen“ (nur auf Klick) und die Betroffenenrechte.
+**Impressum zentral, Datenschutz ohne Platzhalter.** Das Impressum liegt
+jetzt auf `https://andreas-lindner.net/impressum.html`. Die Fußzeilen in
+`index.php`, `app.php` und `datenschutz.php` verlinken direkt dorthin;
+`impressum.php` bleibt nur als 301-Weiterleitung, damit alte Links nicht ins
+Leere laufen. Verantwortlich im Datenschutz ist Andreas Lindner, Morgenstraße
+2, 76137 Karlsruhe, mit Telefon und `mail@andreas-lindner.net` als Text. Der
+Datenschutz beschreibt jetzt vollständig, was tatsächlich passiert:
+Speicherschlüssel im Browser, Hosting bei netcup, Jahres-Tabelle mit ihren
+Laufzeiten, Quellen-Statistik (ohne IP), Bremse mit gesalzenem IP-Hash,
+welche Quellen über den Server und welche direkt aus dem Browser gefragt
+werden (MusicBrainz, iTunes), Spotify-Player, Kamera (nur lokal), „Google KI
+fragen“ (nur auf Klick) und die Betroffenenrechte.
 
 **QRCode.js und jsQR liegen jetzt unter `assets/vendor/`.** Bisher kamen sie
 von cdnjs bzw. jsDelivr — jeder App-Aufruf schickte die IP an zwei weitere

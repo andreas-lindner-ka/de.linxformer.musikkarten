@@ -78,7 +78,7 @@ header('Cache-Control: no-cache, must-revalidate');
 
 <footer class="site-footer no-print">
   <nav class="site-footer__nav">
-    <a href="impressum.php">Impressum</a>
+    <a href="https://andreas-lindner.net/impressum.html" rel="noopener">Impressum</a>
     <a href="datenschutz.php">Datenschutz</a>
   </nav>
 </footer>

@@ -401,8 +401,6 @@ button.qc{background:transparent;cursor:pointer;-webkit-appearance:none;appearan
   background:var(--ink);color:var(--text);border:1px solid var(--rule);border-radius:2px}
 .det__err{font-size:.78rem;color:var(--miss)}
 
-/* v0.6.29: Anbieterangaben als Bild (Impressum, Datenschutz). Das Bild
-   bringt seinen eigenen hellen Grund mit, deshalb kein Rahmen hier. */
-.panel img.anb{display:block;width:100%;max-width:460px;height:auto;margin:6px 0 10px}
+/* v0.6.29: Listen im Datenschutz */
 .panel ul.fineprint{padding-left:1.2em}
 .panel ul.fineprint li{margin:.25em 0}

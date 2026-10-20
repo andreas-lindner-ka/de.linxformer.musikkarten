@@ -292,7 +292,7 @@ oder einzelne Track-Links, eine pro Zeile"></textarea>
 <footer class="site-footer no-print">
   <nav class="site-footer__nav">
     <a href="index.php">Über Musikkarten</a>
-    <a href="impressum.php">Impressum</a>
+    <a href="https://andreas-lindner.net/impressum.html" rel="noopener">Impressum</a>
     <a href="datenschutz.php">Datenschutz</a>
   </nav>
 </footer>
