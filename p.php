@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/config.php'; // liefert asset()
+header('Cache-Control: no-cache, must-revalidate');
 // Diese Seite bekommt nichts zu sehen. Die Track-Kennung steht hinter
 // dem Doppelkreuz und wird von keinem Browser an den Server geschickt.
 // Der Server weiss also nicht, welche Karte gescannt wurde.
